@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Sparkles, Upload, Image as ImageIcon, Play, X } from "lucide-react";
 
@@ -190,7 +191,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.5 }}
           className="mt-16 overflow-hidden"
         >
-          <div className="flex gap-4 animate-scroll">
+          <div className="flex flex-wrap justify-center gap-4">
             {[
               { img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400&h=250&fit=crop", prompt: "Cinematic basketball court, dynamic camera", model: "Kling", video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" },
               { img: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=400&h=250&fit=crop", prompt: "Surfer walks toward ocean, warm tones", model: "VH", video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4" },
@@ -230,8 +231,8 @@ export default function HeroSection() {
           </div>
         </motion.div>
 
-        {/* Demo video modal */}
-        {playing && (
+        {/* Demo video modal (portaled to body: immune to ancestor transforms/stacking) */}
+        {playing && createPortal((
           <div
             className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4"
             onClick={() => setPlaying(null)}
@@ -279,7 +280,7 @@ export default function HeroSection() {
               </figcaption>
             </figure>
           </div>
-        )}
+        ), document.body)}
 
         {/* Social proof */}
         <div className="mt-12 text-center">
