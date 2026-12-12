@@ -201,7 +201,7 @@ export default function HeroSection() {
             ].map((item, i) => (
               <div key={i} className="flex-shrink-0 w-72 group">
                 <div className="rounded-xl overflow-hidden border border-border/40 bg-card/60">
-                  <div className="relative overflow-hidden">
+                  <div className="relative overflow-hidden cursor-pointer" onClick={() => { setVideoError(false); setPlaying(item); }}>
                     <img
                       src={item.img}
                       alt={item.prompt}
@@ -258,6 +258,7 @@ export default function HeroSection() {
               ) : (
                 <video
                   key={playing.video}
+                  ref={(el) => { if (el) { el.muted = true; el.play().catch(() => {}); } }}
                   src={playing.video}
                   poster={playing.img}
                   controls
