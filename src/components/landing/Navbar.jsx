@@ -18,9 +18,9 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <a href="#" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">VH</span>
+              <span className="text-primary-foreground font-bold text-sm">S</span>
             </div>
-            <span className="font-heading font-bold text-lg text-foreground">VideoHub</span>
+            <span className="font-heading font-bold text-lg text-foreground">sham435</span>
           </a>
 
           <nav className="hidden md:flex items-center gap-8">

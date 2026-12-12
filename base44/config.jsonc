@@ -1,5 +1,5 @@
 {
-  "name": "VH Video Studio",
+  "name": "sham435",
   "site": {
     "installCommand": "npm install",
     "buildCommand": "npm run build",

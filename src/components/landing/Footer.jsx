@@ -12,7 +12,7 @@ export default function Footer() {
       {/* Newsletter */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">
-          <h2 className="font-heading font-bold text-xl text-foreground mb-2">Join VH newsletter</h2>
+          <h2 className="font-heading font-bold text-xl text-foreground mb-2">Join sham435 newsletter</h2>
           <p className="text-sm text-muted-foreground mb-5">Get the latest AI video tips, updates, and creative inspiration.</p>
           <div className="flex max-w-md mx-auto gap-2">
             <input
@@ -48,12 +48,12 @@ export default function Footer() {
         <div className="pt-8 border-t border-border/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-xs">VH</span>
+              <span className="text-primary-foreground font-bold text-xs">S</span>
             </div>
-            <span className="text-sm font-semibold text-foreground">VideoHub</span>
+            <span className="text-sm font-semibold text-foreground">sham435</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} VideoHub. All rights reserved.
+            &copy; {new Date().getFullYear()} sham435. All rights reserved.
           </p>
         </div>
       </div>
