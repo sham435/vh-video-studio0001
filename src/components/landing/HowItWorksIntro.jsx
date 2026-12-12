@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Play, X } from "lucide-react";
 
 const thumbUrl = "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800&h=450&fit=crop";
-const demoVideoUrl = "https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4";
+const demoVideoUrl = "/demo/demo2.mp4";
 
 export default function HowItWorksIntro() {
   const [playing, setPlaying] = useState(false);
