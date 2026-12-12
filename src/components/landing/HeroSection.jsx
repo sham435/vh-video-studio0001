@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Sparkles, Upload, Image as ImageIcon, Play, X } from "lucide-react";
@@ -20,6 +20,21 @@ export default function HeroSection() {
   const [playing, setPlaying] = useState(null);
   const [videoError, setVideoError] = useState(false);
   const promptRef = useRef(null);
+  // Stable ref callback (runs once per mount) so re-renders never reset
+  // the user's volume/mute adjustments while the demo is playing.
+  const startPlayback = useCallback((el) => {
+    if (!el) return;
+    el.muted = false;
+    el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
+  }, []);
+  const handleLoadedData = (e) => {
+    setVideoError(false);
+    const el = e.currentTarget;
+    if (el.paused) {
+      el.muted = false;
+      el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
+    }
+  };
 
   useEffect(() => {
     if (!playing) return;
@@ -196,7 +211,7 @@ export default function HeroSection() {
               { img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400&h=250&fit=crop", prompt: "Cinematic basketball court, dynamic camera", model: "Kling", video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" },
               { img: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=400&h=250&fit=crop", prompt: "Surfer walks toward ocean, warm tones", model: "VH", video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4" },
               { img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=250&fit=crop", prompt: "Product hero commercial, cinematic macro", model: "Seedance", video: "https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4" },
-              { img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=250&fit=crop", prompt: "Couple with warm expressions, animated", model: "Veo", video: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" },
+              { img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=250&fit=crop", prompt: "Couple with warm expressions, animated", model: "Veo", video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_2MB.mp4" },
               { img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=250&fit=crop", prompt: "Footballer scores, dust erupts, camera dollies", model: "Pixverse", video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" },
               { img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=250&fit=crop", prompt: "Studio podcast, moody lighting, teal accents", model: "Veo", video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4" },
             ].map((item, i) => (
@@ -259,7 +274,7 @@ export default function HeroSection() {
               ) : (
                 <video
                   key={playing.video}
-                  ref={(el) => { if (el) { el.muted = false; el.play().catch(() => { el.muted = true; el.play().catch(() => {}); }); } }}
+                  ref={startPlayback}
                   src={playing.video}
                   poster={playing.img}
                   controls
@@ -267,7 +282,7 @@ export default function HeroSection() {
                   playsInline
                   preload="auto"
                   onError={() => setVideoError(true)}
-                  onLoadedData={() => setVideoError(false)}
+                  onLoadedData={handleLoadedData}
                   className="w-full rounded-2xl bg-black"
                 />
               )}

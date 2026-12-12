@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Play, X } from "lucide-react";
@@ -9,6 +9,20 @@ const demoVideoUrl = "https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_
 export default function HowItWorksIntro() {
   const [playing, setPlaying] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  // Stable ref: runs once on mount, never resets volume adjustments.
+  const startPlayback = useCallback((el) => {
+    if (!el) return;
+    el.muted = false;
+    el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
+  }, []);
+  const handleLoadedData = (e) => {
+    setVideoError(false);
+    const el = e.currentTarget;
+    if (el.paused) {
+      el.muted = false;
+      el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
+    }
+  };
 
   useEffect(() => {
     if (!playing) return;
@@ -82,7 +96,7 @@ export default function HowItWorksIntro() {
                 </div>
               ) : (
                 <video
-                  ref={(el) => { if (el) { el.muted = false; el.play().catch(() => { el.muted = true; el.play().catch(() => {}); }); } }}
+                  ref={startPlayback}
                   src={demoVideoUrl}
                   poster={thumbUrl}
                   controls
@@ -90,7 +104,7 @@ export default function HowItWorksIntro() {
                   playsInline
                   preload="auto"
                   onError={() => setVideoError(true)}
-                  onLoadedData={() => setVideoError(false)}
+                  onLoadedData={handleLoadedData}
                   className="w-full rounded-2xl bg-black"
                 />
               )}
