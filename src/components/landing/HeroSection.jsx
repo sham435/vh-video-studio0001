@@ -17,6 +17,7 @@ export default function HeroSection() {
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [referenceFile, setReferenceFile] = useState(null);
   const [playing, setPlaying] = useState(null);
+  const [videoError, setVideoError] = useState(false);
   const promptRef = useRef(null);
 
   useEffect(() => {
@@ -208,7 +209,7 @@ export default function HeroSection() {
                     />
                     <button
                       type="button"
-                      onClick={() => setPlaying(item)}
+                      onClick={() => { setVideoError(false); setPlaying(item); }}
                       aria-label={`Play demo video: ${item.prompt}`}
                       className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors cursor-pointer"
                     >
@@ -247,15 +248,28 @@ export default function HeroSection() {
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
-              <video
-                key={playing.video}
-                src={playing.video}
-                poster={playing.img}
-                controls
-                autoPlay
-                playsInline
-                className="w-full rounded-2xl bg-black"
-              />
+              {videoError ? (
+                <div className="w-full rounded-2xl bg-black/60 border border-white/20 p-8 text-center" role="alert">
+                  <p className="text-white text-sm">The demo video couldn't be loaded right now.</p>
+                  <a href={playing.video} target="_blank" rel="noreferrer" className="mt-3 inline-block text-primary underline underline-offset-2 text-sm font-medium">
+                    Watch demo video directly
+                  </a>
+                </div>
+              ) : (
+                <video
+                  key={playing.video}
+                  src={playing.video}
+                  poster={playing.img}
+                  controls
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="auto"
+                  onError={() => setVideoError(true)}
+                  onLoadedData={() => setVideoError(false)}
+                  className="w-full rounded-2xl bg-black"
+                />
+              )}
               <figcaption className="mt-3 flex items-center justify-between gap-3">
                 <span className="text-sm text-white/80">"{playing.prompt}"</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-white font-medium flex-shrink-0">
