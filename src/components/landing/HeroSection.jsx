@@ -1,21 +1,35 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Sparkles, Upload, Image as ImageIcon, Play, X } from "lucide-react";
+import { Sparkles, Upload, Image as ImageIcon, Play, X, Loader2 } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 
 const models = [
-  { name: "VH", badge: "Free", active: true },
-  { name: "Seedance 2.0", badge: "Premium" },
-  { name: "Kling", badge: "Premium" },
-  { name: "Veo", badge: "Premium" },
+  { name: "Auto", badge: "Smart pick", gateway: null, desc: "We choose the best model for your prompt" },
+  { name: "Veo 3.1 Fast", badge: "Cinematic", gateway: "veo_3_1_fast" },
+  { name: "Seedance 2", badge: "Fast motion", gateway: "seedance_2" },
+  { name: "Kling", badge: "Soon", gateway: null, disabled: true },
+  { name: "PixVerse", badge: "Soon", gateway: null, disabled: true },
+];
+
+const ASPECTS = [
+  { label: "16:9", size: "1280x720" },
+  { label: "9:16", size: "720x1280" },
+  { label: "1:1", size: "960x960" },
 ];
 
 export default function HeroSection() {
-  const [activeModel, setActiveModel] = useState("VH");
+  const [activeModel, setActiveModel] = useState("Auto");
   const [activeTab, setActiveTab] = useState("short");
   const [prompt, setPrompt] = useState("");
   const [error, setError] = useState("");
   const [showComingSoon, setShowComingSoon] = useState(false);
+  const [duration, setDuration] = useState(8);
+  const [aspect, setAspect] = useState(ASPECTS[0]);
+  const [genStatus, setGenStatus] = useState("");
+  const [resultUrl, setResultUrl] = useState("");
+  const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
   const [referenceFile, setReferenceFile] = useState(null);
   const [playing, setPlaying] = useState(null);
   const [videoError, setVideoError] = useState(false);
@@ -36,6 +50,17 @@ export default function HeroSection() {
     }
   };
 
+  // Restore a prompt saved before login redirect.
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem('vh_pending_prompt');
+      if (saved) {
+        setPrompt(saved);
+        sessionStorage.removeItem('vh_pending_prompt');
+      }
+    } catch { /* storage unavailable */ }
+  }, []);
+
   useEffect(() => {
     if (!playing) return;
     const onKey = (e) => { if (e.key === 'Escape') setPlaying(null); };
@@ -44,17 +69,87 @@ export default function HeroSection() {
   }, [playing]);
   const fileRef = useRef(null);
 
-  // Video generation is not implemented yet (it requires a backend
-  // function, which this app does not deploy). Show a clear Coming Soon
-  // notice with contact details instead of a dead or failing action.
-  const handleGenerate = () => {
+  // Generation backed by the generateVideo backend function, which calls
+  // the AI Gateway video API with the app service-role token and polls the
+  // async job. Model routing follows the Genspark pattern: pick a model or
+  // let Auto choose from prompt cues.
+  const pickModel = (promptText) => {
+    const selected = models.find((m) => m.name === activeModel);
+    if (selected?.gateway) return selected;
+    const motionCue = /(run|race|chase|dance|fight|sport|action|fast|jump|fall)\b/i.test(promptText);
+    return motionCue ? models[2] : models[1];
+  };
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const handleGenerate = async () => {
     setError("");
+    setResultUrl("");
     if (!prompt.trim()) {
       setError("Describe the video you want to create first.");
       promptRef.current?.focus();
       return;
     }
-    setShowComingSoon(true);
+    const selected = models.find((m) => m.name === activeModel);
+    if (selected?.disabled) {
+      setShowComingSoon(true);
+      return;
+    }
+    setShowComingSoon(false);
+    if (!isAuthenticated) {
+      try { sessionStorage.setItem('vh_pending_prompt', prompt); } catch { /* ignore */ }
+      navigateToLogin();
+      return;
+    }
+    const model = pickModel(prompt);
+    setGenStatus(`Starting generation with ${model.name}…`);
+    try {
+      let imageUrl;
+      if (referenceFile) {
+        try {
+          const up = await base44.integrations.Core.UploadFile({ file: referenceFile });
+          if (up?.url) imageUrl = up.url;
+        } catch { /* reference image optional */ }
+      }
+      const started = await base44.functions.invoke('generateVideo', {
+        action: 'start',
+        model: model.gateway,
+        prompt: prompt.trim(),
+        seconds: duration,
+        size: aspect.size,
+        ...(imageUrl ? { image_url: imageUrl } : {}),
+      });
+      const jobId = started?.id;
+      if (!jobId) throw new Error('Generation service did not return a job id');
+      setGenStatus(`Generating with ${model.name}… this usually takes 1–3 minutes.`);
+      const t0 = Date.now();
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await wait(8000);
+        const elapsed = Math.round((Date.now() - t0) / 1000);
+        setGenStatus(`Generating with ${model.name}… ${elapsed}s elapsed`);
+        const res = await base44.functions.invoke('generateVideo', { action: 'status', id: jobId });
+        const d = res?.data || {};
+        const status = String(d.status || res?.status || '').toLowerCase();
+        if (status === 'completed' || status === 'succeeded' || status === 'complete') {
+          const url = d.url || d.video_url || d.result_url || d.download_url || d.output?.url || d.metadata?.url || d.result?.url;
+          if (url) { setResultUrl(url); setGenStatus(''); return; }
+          throw new Error('Generation finished but no video URL was returned');
+        }
+        if (status === 'failed' || status === 'error' || status === 'cancelled') {
+          throw new Error(d.error?.message || d.message || 'Generation failed');
+        }
+      }
+      throw new Error('Generation timed out — please try again');
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (/not found|no function|404/i.test(msg)) {
+        setShowComingSoon(true);
+        setGenStatus('');
+      } else {
+        setError(`Generation failed: ${msg}`);
+        setGenStatus('');
+      }
+    }
   };
 
   return (
@@ -175,16 +270,79 @@ export default function HeroSection() {
               </div>
             </div>
 
+            {/* Duration + aspect ratio */}
+            <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <div>
+                <span id="duration-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Duration</span>
+                <div className="flex gap-2" role="group" aria-labelledby="duration-label">
+                  {[5, 8, 12].map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => setDuration(sec)}
+                      aria-pressed={duration === sec}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                        duration === sec
+                          ? "bg-primary/15 text-primary border border-primary/30"
+                          : "bg-muted/40 text-muted-foreground border border-transparent hover:border-border/60"
+                      }`}
+                    >
+                      {sec}s
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span id="aspect-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Aspect ratio</span>
+                <div className="flex gap-2" role="group" aria-labelledby="aspect-label">
+                  {ASPECTS.map((a) => (
+                    <button
+                      key={a.label}
+                      type="button"
+                      onClick={() => setAspect(a)}
+                      aria-pressed={aspect.label === a.label}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                        aspect.label === a.label
+                          ? "bg-primary/15 text-primary border border-primary/30"
+                          : "bg-muted/40 text-muted-foreground border border-transparent hover:border-border/60"
+                      }`}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             {/* Generate button */}
             <button
               type="button"
               onClick={handleGenerate}
-              className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/20"
+              disabled={!!genStatus || isLoadingAuth}
+              className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/20 disabled:opacity-60 disabled:pointer-events-none"
             >
-              <Sparkles className="w-4 h-4" />
-              Generate free AI video
+              {genStatus ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              {genStatus ? 'Generating…' : 'Generate free AI video'}
             </button>
+            {genStatus && <p className="mt-3 text-sm text-muted-foreground" role="status">{genStatus}</p>}
             {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
+            {resultUrl && (
+              <figure className="mt-4">
+                <video
+                  ref={startPlayback}
+                  src={resultUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="auto"
+                  onLoadedData={handleLoadedData}
+                  className="w-full rounded-2xl bg-black"
+                />
+                <figcaption className="mt-2 text-xs text-muted-foreground text-center">
+                  Generated with {activeModel === 'Auto' ? 'smart model selection' : activeModel} · {duration}s · {aspect.label}
+                </figcaption>
+              </figure>
+            )}
             {showComingSoon && (
               <div className="mt-4 rounded-xl border border-border/60 bg-muted/40 p-4 text-center" role="status">
                 <p className="text-sm font-semibold text-foreground">Coming soon</p>
