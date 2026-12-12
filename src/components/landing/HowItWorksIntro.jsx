@@ -82,12 +82,11 @@ export default function HowItWorksIntro() {
                 </div>
               ) : (
                 <video
-                  ref={(el) => { if (el) { el.muted = true; el.play().catch(() => {}); } }}
+                  ref={(el) => { if (el) { el.muted = false; el.play().catch(() => { el.muted = true; el.play().catch(() => {}); }); } }}
                   src={demoVideoUrl}
                   poster={thumbUrl}
                   controls
                   autoPlay
-                  muted
                   playsInline
                   preload="auto"
                   onError={() => setVideoError(true)}

@@ -259,12 +259,11 @@ export default function HeroSection() {
               ) : (
                 <video
                   key={playing.video}
-                  ref={(el) => { if (el) { el.muted = true; el.play().catch(() => {}); } }}
+                  ref={(el) => { if (el) { el.muted = false; el.play().catch(() => { el.muted = true; el.play().catch(() => {}); }); } }}
                   src={playing.video}
                   poster={playing.img}
                   controls
                   autoPlay
-                  muted
                   playsInline
                   preload="auto"
                   onError={() => setVideoError(true)}
