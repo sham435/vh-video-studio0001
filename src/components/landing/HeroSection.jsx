@@ -141,8 +141,13 @@ export default function HeroSection() {
       }
       throw new Error('Generation timed out — please try again');
     } catch (e) {
-      const msg = String(e?.message || e);
-      if (/not found|no function|404/i.test(msg)) {
+      const detail = e?.data?.error || e?.data?.data?.error?.message || e?.message || String(e);
+      const msg = String(detail);
+      if (/quota|limit of integrations|insufficient/i.test(msg) || e?.status === 429) {
+        setError(`AI quota reached for this month — generation is paused until the plan resets or is upgraded. (${msg})`);
+        setShowComingSoon(true);
+        setGenStatus('');
+      } else if (/not found|no function|404/i.test(msg)) {
         setShowComingSoon(true);
         setGenStatus('');
       } else {

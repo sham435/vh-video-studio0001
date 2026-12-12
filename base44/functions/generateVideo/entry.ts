@@ -52,10 +52,9 @@ Deno.serve(async (req) => {
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
-      return Response.json(
-        { error: data?.error?.message || data?.message || `Gateway error ${r.status}`, data },
-        { status: 502 },
-      );
+      const msg = data?.error?.message || data?.message || `Gateway error ${r.status}`;
+      const quota = /quota|limit of integrations|insufficient/i.test(msg);
+      return Response.json({ error: msg, data }, { status: quota ? 429 : 502 });
     }
     return Response.json({ id: data.id, status: data.status || "queued", data });
   } catch (error) {
