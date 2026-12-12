@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/lib/AuthContext";
 
 const navItems = [
   { label: "AI Videos", href: "#models" },
@@ -11,6 +12,9 @@ const navItems = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, isAuthenticated, isLoadingAuth, logout, navigateToLogin } = useAuth();
+  const displayName = user?.full_name || user?.email || "";
+  const initial = (displayName.trim().charAt(0) || "U").toUpperCase();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border/50">
@@ -36,15 +40,39 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
-            <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Log in
-            </a>
-            <a
-              href="#hero"
-              className="px-5 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-            >
-              Try Free
-            </a>
+            {!isLoadingAuth && isAuthenticated && user ? (
+              <>
+                <div className="flex items-center gap-2" title={displayName}>
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                    <span className="text-primary-foreground font-bold text-sm">{initial}</span>
+                  </div>
+                  <span className="text-sm font-medium text-foreground hidden lg:inline">{displayName.split(' ')[0]}</span>
+                </div>
+                <button
+                  onClick={() => logout()}
+                  className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                {!isLoadingAuth && (
+                  <button
+                    onClick={() => navigateToLogin()}
+                    className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Log in
+                  </button>
+                )}
+                <a
+                  href="#hero"
+                  className="px-5 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                >
+                  Try Free
+                </a>
+              </>
+            )}
           </div>
 
           <button
@@ -76,10 +104,26 @@ export default function Navbar() {
                 </a>
               ))}
               <div className="pt-3 border-t border-border/50 flex flex-col gap-2">
-                <a href="#" className="text-sm font-medium text-muted-foreground text-center py-2">Log in</a>
-                <a href="#hero" className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold text-center">
-                  Try Free
-                </a>
+                {!isLoadingAuth && isAuthenticated && user ? (
+                  <>
+                    <div className="flex items-center justify-center gap-2 py-2">
+                      <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                        <span className="text-primary-foreground font-bold text-sm">{initial}</span>
+                      </div>
+                      <span className="text-sm font-medium text-foreground">{displayName}</span>
+                    </div>
+                    <button onClick={() => logout()} className="text-sm font-medium text-muted-foreground text-center py-2">Sign out</button>
+                  </>
+                ) : (
+                  <>
+                    {!isLoadingAuth && (
+                      <button onClick={() => navigateToLogin()} className="text-sm font-medium text-muted-foreground text-center py-2">Log in</button>
+                    )}
+                    <a href="#hero" className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold text-center">
+                      Try Free
+                    </a>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>

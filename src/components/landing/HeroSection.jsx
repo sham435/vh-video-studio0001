@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, Upload, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 
 const models = [
   { name: "VH", badge: "Free", active: true },
@@ -13,6 +15,65 @@ export default function HeroSection() {
   const [activeModel, setActiveModel] = useState("VH");
   const [activeTab, setActiveTab] = useState("short");
   const [prompt, setPrompt] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [resultUrl, setResultUrl] = useState("");
+  const [referenceFile, setReferenceFile] = useState(null);
+  const promptRef = useRef(null);
+  const fileRef = useRef(null);
+  const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
+
+  // Restore a prompt saved before login redirect.
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem('vh_pending_prompt');
+      if (saved) {
+        setPrompt(saved);
+        sessionStorage.removeItem('vh_pending_prompt');
+        setNotice('Welcome back — your prompt was restored. Tap Generate to continue.');
+      }
+    } catch { /* storage unavailable */ }
+  }, []);
+
+  const handleGenerate = async () => {
+    setError("");
+    setNotice("");
+    if (!prompt.trim()) {
+      setError("Describe the video you want to create first.");
+      promptRef.current?.focus();
+      return;
+    }
+    if (!isAuthenticated) {
+      try { sessionStorage.setItem('vh_pending_prompt', prompt); } catch { /* ignore */ }
+      navigateToLogin();
+      return;
+    }
+    setGenerating(true);
+    try {
+      let existingImageUrls;
+      if (referenceFile) {
+        try {
+          const up = await base44.integrations.Core.UploadFile({ file: referenceFile });
+          if (up?.url) existingImageUrls = [up.url];
+        } catch { /* reference upload optional — continue without it */ }
+      }
+      const shot = activeTab === 'long' ? 'wide cinematic shot' : 'vertical short-form shot';
+      const res = await base44.integrations.Core.GenerateImage({
+        prompt: `${prompt.trim()} (cinematic still frame, ${activeModel} style, ${shot})`,
+        ...(existingImageUrls ? { existing_image_urls: existingImageUrls } : {}),
+      });
+      if (res?.url) {
+        setResultUrl(res.url);
+      } else {
+        throw new Error('No image was returned');
+      }
+    } catch (e) {
+      setError(`Generation failed: ${e?.message || 'unknown error'}. Full video generation is not configured for this app yet — this preview uses image generation.`);
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   return (
     <section id="hero" className="relative pt-28 pb-20 overflow-hidden">
@@ -73,9 +134,12 @@ export default function HeroSection() {
 
             {/* Prompt */}
             <div className="mb-4">
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Prompt</label>
+              <label htmlFor="video-prompt" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Prompt</label>
               <div className="relative">
                 <textarea
+                  ref={promptRef}
+                  id="video-prompt"
+                  name="video_prompt"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Describe the video you want to create..."
@@ -83,10 +147,20 @@ export default function HeroSection() {
                   maxLength={2000}
                 />
                 <div className="absolute bottom-3 right-3 flex items-center gap-3">
-                  <button className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                  <button type="button" onClick={() => fileRef.current?.click()} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
                     <Upload className="w-3.5 h-3.5" />
-                    Upload image
+                    {referenceFile ? referenceFile.name.slice(0, 24) : 'Upload image'}
                   </button>
+                  <input
+                    ref={fileRef}
+                    id="reference-image"
+                    name="reference_image"
+                    type="file"
+                    accept="image/*"
+                    aria-label="Upload a reference image"
+                    className="hidden"
+                    onChange={(e) => setReferenceFile(e.target.files?.[0] || null)}
+                  />
                   <span className="text-xs text-muted-foreground/50">{prompt.length} / 2000</span>
                 </div>
               </div>
@@ -94,8 +168,8 @@ export default function HeroSection() {
 
             {/* Model selector */}
             <div className="mb-5">
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Model</label>
-              <div className="flex flex-wrap gap-2">
+              <span id="model-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Model</span>
+              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="model-label">
                 {models.map((model) => (
                   <button
                     key={model.name}
@@ -120,10 +194,25 @@ export default function HeroSection() {
             </div>
 
             {/* Generate button */}
-            <button className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/20">
-              <Sparkles className="w-4 h-4" />
-              Generate free AI video
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={generating || isLoadingAuth}
+              className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/20 disabled:opacity-60 disabled:pointer-events-none"
+            >
+              {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              {generating ? 'Generating…' : 'Generate free AI video'}
             </button>
+            {notice && <p className="mt-3 text-sm text-muted-foreground" role="status">{notice}</p>}
+            {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
+            {resultUrl && (
+              <figure className="mt-4">
+                <img src={resultUrl} alt="AI-generated preview from your prompt" className="w-full rounded-xl border border-border/60" />
+                <figcaption className="mt-2 text-xs text-muted-foreground text-center">
+                  AI preview image from your prompt — full video generation is not configured for this app yet.
+                </figcaption>
+              </figure>
+            )}
           </div>
         </motion.div>
 

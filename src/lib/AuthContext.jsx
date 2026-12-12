@@ -120,7 +120,7 @@ export const AuthProvider = ({ children }) => {
     
     if (shouldRedirect) {
       // Use the SDK's logout method which handles token cleanup and redirect
-      base44.auth.logout(window.location.href);
+      base44.auth.logout(window.location.pathname.startsWith('/login') ? window.location.origin + '/' : window.location.href);
     } else {
       // Just remove the token without redirect
       base44.auth.logout();
@@ -128,8 +128,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const navigateToLogin = () => {
+    // Loop guard: never pass the /login page itself as the return target.
+    const target = window.location.pathname.startsWith('/login')
+      ? window.location.origin + '/'
+      : window.location.href;
     // Use the SDK's redirectToLogin method
-    base44.auth.redirectToLogin(window.location.href);
+    base44.auth.redirectToLogin(target);
   };
 
   return (

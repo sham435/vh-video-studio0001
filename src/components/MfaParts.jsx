@@ -228,7 +228,7 @@ export function MfaNotice({ error, signInPath = "/login" }) {
 export function RememberDevice({ checked, onChange }) {
   return (
     <label className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-      <input type="checkbox" className="h-4 w-4 accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input id="remember-device" name="remember_device" type="checkbox" className="h-4 w-4 accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       Remember this device for 30 days
     </label>
   );
