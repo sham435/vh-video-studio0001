@@ -1,6 +1,6 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, Upload, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Upload, Image as ImageIcon, Play, X } from "lucide-react";
 
 const models = [
   { name: "VH", badge: "Free", active: true },
@@ -16,7 +16,15 @@ export default function HeroSection() {
   const [error, setError] = useState("");
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [referenceFile, setReferenceFile] = useState(null);
+  const [playing, setPlaying] = useState(null);
   const promptRef = useRef(null);
+
+  useEffect(() => {
+    if (!playing) return;
+    const onKey = (e) => { if (e.key === 'Escape') setPlaying(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [playing]);
   const fileRef = useRef(null);
 
   // Video generation is not implemented yet (it requires a backend
@@ -183,20 +191,32 @@ export default function HeroSection() {
         >
           <div className="flex gap-4 animate-scroll">
             {[
-              { img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400&h=250&fit=crop", prompt: "Cinematic basketball court, dynamic camera", model: "Kling" },
-              { img: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=400&h=250&fit=crop", prompt: "Surfer walks toward ocean, warm tones", model: "VH" },
-              { img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=250&fit=crop", prompt: "Product hero commercial, cinematic macro", model: "Seedance" },
-              { img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=250&fit=crop", prompt: "Couple with warm expressions, animated", model: "Veo" },
-              { img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=250&fit=crop", prompt: "Footballer scores, dust erupts, camera dollies", model: "Pixverse" },
-              { img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=250&fit=crop", prompt: "Studio podcast, moody lighting, teal accents", model: "Veo" },
+              { img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400&h=250&fit=crop", prompt: "Cinematic basketball court, dynamic camera", model: "Kling", video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" },
+              { img: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=400&h=250&fit=crop", prompt: "Surfer walks toward ocean, warm tones", model: "VH", video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4" },
+              { img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=250&fit=crop", prompt: "Product hero commercial, cinematic macro", model: "Seedance", video: "https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4" },
+              { img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=250&fit=crop", prompt: "Couple with warm expressions, animated", model: "Veo", video: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" },
+              { img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=250&fit=crop", prompt: "Footballer scores, dust erupts, camera dollies", model: "Pixverse", video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" },
+              { img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=250&fit=crop", prompt: "Studio podcast, moody lighting, teal accents", model: "Veo", video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4" },
             ].map((item, i) => (
               <div key={i} className="flex-shrink-0 w-72 group">
                 <div className="rounded-xl overflow-hidden border border-border/40 bg-card/60">
-                  <img
-                    src={item.img}
-                    alt={item.prompt}
-                    className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  <div className="relative overflow-hidden">
+                    <img
+                      src={item.img}
+                      alt={item.prompt}
+                      className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPlaying(item)}
+                      aria-label={`Play demo video: ${item.prompt}`}
+                      className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors cursor-pointer"
+                    >
+                      <span className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform">
+                        <Play className="w-7 h-7 text-white ml-1" fill="currentColor" aria-hidden="true" />
+                      </span>
+                    </button>
+                  </div>
                   <div className="p-3">
                     <p className="text-xs text-muted-foreground line-clamp-2">"{item.prompt}"</p>
                     <span className="mt-1.5 inline-block text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
@@ -208,6 +228,43 @@ export default function HeroSection() {
             ))}
           </div>
         </motion.div>
+
+        {/* Demo video modal */}
+        {playing && (
+          <div
+            className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4"
+            onClick={() => setPlaying(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Demo video"
+          >
+            <figure className="relative w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() => setPlaying(null)}
+                aria-label="Close demo video"
+                className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shadow-lg hover:bg-white/90"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <video
+                key={playing.video}
+                src={playing.video}
+                poster={playing.img}
+                controls
+                autoPlay
+                playsInline
+                className="w-full rounded-2xl bg-black"
+              />
+              <figcaption className="mt-3 flex items-center justify-between gap-3">
+                <span className="text-sm text-white/80">"{playing.prompt}"</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-white font-medium flex-shrink-0">
+                  Demo video · {playing.model}
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        )}
 
         {/* Social proof */}
         <div className="mt-12 text-center">

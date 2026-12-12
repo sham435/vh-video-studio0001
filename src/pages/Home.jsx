@@ -3,6 +3,7 @@ import Navbar from "../components/landing/Navbar";
 import HeroSection from "../components/landing/HeroSection";
 import HowItWorksIntro from "../components/landing/HowItWorksIntro";
 import ModelsSection from "../components/landing/ModelsSection";
+import PricingSection from "../components/landing/PricingSection";
 import WhoUsesSection from "../components/landing/WhoUsesSection";
 import FeaturesSection from "../components/landing/FeaturesSection";
 import HowToSection from "../components/landing/HowToSection";
@@ -20,6 +21,7 @@ export default function Home() {
         <HeroSection />
         <HowItWorksIntro />
         <ModelsSection />
+        <PricingSection />
         <WhoUsesSection />
         <FeaturesSection />
         <HowToSection />

@@ -123,7 +123,7 @@ export default function ModelsSection() {
           <p className="text-muted-foreground max-w-xl mx-auto mb-6 leading-relaxed">
             Create as many HD AI videos as you need with the powerful VH Fast model. Perfect your projects, test variations, and iterate without worrying about render caps.
           </p>
-          <a href="#" className="inline-flex px-8 py-3.5 rounded-full bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors">
+          <a href="#plans" className="inline-flex px-8 py-3.5 rounded-full bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors">
             Check Subscription Plans
           </a>
         </motion.div>
