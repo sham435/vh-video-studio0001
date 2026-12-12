@@ -1,0 +1,62 @@
+import React from "react";
+
+const links = {
+  "AI Tools": ["Text to Video", "Image Generator", "Animation Generator", "Video Editor", "Commercial Generator"],
+  "Resources": ["Blog", "Help Center", "Tutorials", "API Docs", "Community"],
+  "Company": ["About", "Careers", "Press", "Contact", "Terms of Service"],
+};
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-border/50 bg-card/30">
+      {/* Newsletter */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center mb-12">
+          <h2 className="font-heading font-bold text-xl text-foreground mb-2">Join VH newsletter</h2>
+          <p className="text-sm text-muted-foreground mb-5">Get the latest AI video tips, updates, and creative inspiration.</p>
+          <div className="flex max-w-md mx-auto gap-2">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              className="flex-1 px-4 py-2.5 rounded-lg bg-muted/50 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+            <button className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+              Subscribe
+            </button>
+          </div>
+        </div>
+
+        {/* Links */}
+        <div className="grid sm:grid-cols-3 gap-8 mb-12">
+          {Object.entries(links).map(([category, items]) => (
+            <div key={category}>
+              <h3 className="font-heading font-semibold text-sm text-foreground mb-4">{category}</h3>
+              <ul className="space-y-2.5">
+                {items.map((item) => (
+                  <li key={item}>
+                    <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                      {item}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom bar */}
+        <div className="pt-8 border-t border-border/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
+              <span className="text-primary-foreground font-bold text-xs">VH</span>
+            </div>
+            <span className="text-sm font-semibold text-foreground">VideoHub</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            &copy; {new Date().getFullYear()} VideoHub. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
