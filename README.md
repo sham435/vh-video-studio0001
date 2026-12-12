@@ -1,4 +1,4 @@
-# sham435 — VH Video Studio
+# shams video studio
 
 AI video generator landing experience: hero/model picker, how-it-works,
 features, testimonials, FAQ, tools, and auth flows (login, register, MFA,

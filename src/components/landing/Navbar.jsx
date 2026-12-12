@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/AuthContext";
+import BrandLogo from "@/components/BrandLogo";
 
 const navItems = [
   { label: "AI Videos", href: "#models" },
@@ -22,9 +23,9 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <a href="#" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">S</span>
+              <BrandLogo className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="font-heading font-bold text-lg text-foreground">sham435</span>
+            <span className="font-heading font-bold text-lg text-foreground">shams video studio</span>
           </a>
 
           <nav className="hidden md:flex items-center gap-8">
