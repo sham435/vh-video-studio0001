@@ -22,7 +22,7 @@ const steps = [
     number: "03",
     title: "Generate, edit, and export",
     description: "Generate your video in seconds, then refine it with our editing tools. Modify scenes, polish your story, and export your final AI-generated video ready to share anywhere.",
-    img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=500&h=350&fit=crop",
+    img: "/demo/poster1.jpg",
   },
 ];
 

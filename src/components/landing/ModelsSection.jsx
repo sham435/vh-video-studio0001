@@ -24,7 +24,7 @@ const models = [
     name: "Kling",
     description: "Kling specializes in dynamic action scenes and sports content with realistic motion, crowd dynamics, and dramatic camera movements.",
     images: [
-      "https://images.unsplash.com/photo-1461896836934-bd45ba8bf8bd?w=400&h=300&fit=crop",
+      "/demo/poster2.jpg",
       "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=400&h=300&fit=crop",
     ],
@@ -43,7 +43,7 @@ const models = [
     description: "Pixverse produces stylized, high-energy content with bold visual effects, perfect for social media and entertainment clips.",
     images: [
       "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=400&h=300&fit=crop",
+      "/demo/poster3.jpg",
       "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=400&h=300&fit=crop",
     ],
   },

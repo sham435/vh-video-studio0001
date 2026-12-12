@@ -208,12 +208,12 @@ export default function HeroSection() {
         >
           <div className="flex flex-wrap justify-center gap-4">
             {[
-              { img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400&h=250&fit=crop", prompt: "Cinematic basketball court, dynamic camera", model: "Kling", video: "/demo/demo1.mp4" },
-              { img: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=400&h=250&fit=crop", prompt: "Surfer walks toward ocean, warm tones", model: "VH", video: "/demo/demo3.mp4" },
-              { img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=250&fit=crop", prompt: "Product hero commercial, cinematic macro", model: "Seedance", video: "/demo/demo2.mp4" },
-              { img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=250&fit=crop", prompt: "Couple with warm expressions, animated", model: "Veo", video: "/demo/demo1.mp4" },
-              { img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=250&fit=crop", prompt: "Footballer scores, dust erupts, camera dollies", model: "Pixverse", video: "/demo/demo3.mp4" },
-              { img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=250&fit=crop", prompt: "Studio podcast, moody lighting, teal accents", model: "Veo", video: "/demo/demo2.mp4" },
+              { img: "/demo/poster1.jpg", prompt: "Cinematic basketball court, dynamic camera", model: "Kling", video: "/demo/demo1.mp4" },
+              { img: "/demo/poster3.jpg", prompt: "Surfer walks toward ocean, warm tones", model: "VH", video: "/demo/demo3.mp4" },
+              { img: "/demo/poster2.jpg", prompt: "Product hero commercial, cinematic macro", model: "Seedance", video: "/demo/demo2.mp4" },
+              { img: "/demo/poster1.jpg", prompt: "Couple with warm expressions, animated", model: "Veo", video: "/demo/demo1.mp4" },
+              { img: "/demo/poster3.jpg", prompt: "Footballer scores, dust erupts, camera dollies", model: "Pixverse", video: "/demo/demo3.mp4" },
+              { img: "/demo/poster2.jpg", prompt: "Studio podcast, moody lighting, teal accents", model: "Veo", video: "/demo/demo2.mp4" },
             ].map((item, i) => (
               <div key={i} className="flex-shrink-0 w-72 group">
                 <div className="rounded-xl overflow-hidden border border-border/40 bg-card/60">

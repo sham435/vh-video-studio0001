@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Play, X } from "lucide-react";
 
-const thumbUrl = "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800&h=450&fit=crop";
+const thumbUrl = "/demo/poster2.jpg";
 const demoVideoUrl = "/demo/demo2.mp4";
 
 export default function HowItWorksIntro() {
