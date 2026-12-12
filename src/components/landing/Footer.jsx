@@ -17,7 +17,11 @@ export default function Footer() {
           <h2 className="font-heading font-bold text-xl text-foreground mb-2">Join sham435 newsletter</h2>
           <p className="text-sm text-muted-foreground mb-5">Get the latest AI video tips, updates, and creative inspiration.</p>
           {subscribed ? (
-            <p className="text-sm text-foreground" role="status">Thanks — you're subscribed.</p>
+            <p className="text-sm text-foreground" role="status">
+              Newsletter signup is coming soon. To join the list now, write to{' '}
+              <a href="mailto:sham435@gmail.com" className="text-primary underline underline-offset-2">sham435@gmail.com</a>
+              {' '}or call <a href="tel:+94774907270" className="text-primary underline underline-offset-2">+94774907270</a>.
+            </p>
           ) : (
             <form
               className="flex max-w-md mx-auto gap-2"

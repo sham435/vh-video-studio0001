@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
-import { useAuth } from "@/lib/AuthContext";
+import { Sparkles, Upload, Image as ImageIcon } from "lucide-react";
 
 const models = [
   { name: "VH", badge: "Free", active: true },
@@ -15,64 +13,23 @@ export default function HeroSection() {
   const [activeModel, setActiveModel] = useState("VH");
   const [activeTab, setActiveTab] = useState("short");
   const [prompt, setPrompt] = useState("");
-  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [resultUrl, setResultUrl] = useState("");
+  const [showComingSoon, setShowComingSoon] = useState(false);
   const [referenceFile, setReferenceFile] = useState(null);
   const promptRef = useRef(null);
   const fileRef = useRef(null);
-  const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
 
-  // Restore a prompt saved before login redirect.
-  useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem('vh_pending_prompt');
-      if (saved) {
-        setPrompt(saved);
-        sessionStorage.removeItem('vh_pending_prompt');
-        setNotice('Welcome back — your prompt was restored. Tap Generate to continue.');
-      }
-    } catch { /* storage unavailable */ }
-  }, []);
-
-  const handleGenerate = async () => {
+  // Video generation is not implemented yet (it requires a backend
+  // function, which this app does not deploy). Show a clear Coming Soon
+  // notice with contact details instead of a dead or failing action.
+  const handleGenerate = () => {
     setError("");
-    setNotice("");
     if (!prompt.trim()) {
       setError("Describe the video you want to create first.");
       promptRef.current?.focus();
       return;
     }
-    if (!isAuthenticated) {
-      try { sessionStorage.setItem('vh_pending_prompt', prompt); } catch { /* ignore */ }
-      navigateToLogin();
-      return;
-    }
-    setGenerating(true);
-    try {
-      let existingImageUrls;
-      if (referenceFile) {
-        try {
-          const up = await base44.integrations.Core.UploadFile({ file: referenceFile });
-          if (up?.url) existingImageUrls = [up.url];
-        } catch { /* reference upload optional — continue without it */ }
-      }
-      const shot = activeTab === 'long' ? 'wide cinematic shot' : 'vertical short-form shot';
-      const res = await base44.integrations.Core.GenerateImage({
-        prompt: `${prompt.trim()} (cinematic still frame, ${activeModel} style, ${shot})`,
-        ...(existingImageUrls ? { existing_image_urls: existingImageUrls } : {}),
-      });
-      if (res?.url) {
-        setResultUrl(res.url);
-      } else {
-        throw new Error('No image was returned');
-      }
-    } catch (e) {
-      setError(`Generation failed: ${e?.message || 'unknown error'}. Full video generation is not configured for this app yet — this preview uses image generation.`);
-    } finally {
-      setGenerating(false);
-    }
+    setShowComingSoon(true);
   };
 
   return (
@@ -197,21 +154,22 @@ export default function HeroSection() {
             <button
               type="button"
               onClick={handleGenerate}
-              disabled={generating || isLoadingAuth}
-              className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/20 disabled:opacity-60 disabled:pointer-events-none"
+              className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/20"
             >
-              {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              {generating ? 'Generating…' : 'Generate free AI video'}
+              <Sparkles className="w-4 h-4" />
+              Generate free AI video
             </button>
-            {notice && <p className="mt-3 text-sm text-muted-foreground" role="status">{notice}</p>}
             {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
-            {resultUrl && (
-              <figure className="mt-4">
-                <img src={resultUrl} alt="AI-generated preview from your prompt" className="w-full rounded-xl border border-border/60" />
-                <figcaption className="mt-2 text-xs text-muted-foreground text-center">
-                  AI preview image from your prompt — full video generation is not configured for this app yet.
-                </figcaption>
-              </figure>
+            {showComingSoon && (
+              <div className="mt-4 rounded-xl border border-border/60 bg-muted/40 p-4 text-center" role="status">
+                <p className="text-sm font-semibold text-foreground">Coming soon</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Video generation is not available yet. For updates or early access, contact us at{' '}
+                  <a href="mailto:sham435@gmail.com" className="text-primary underline underline-offset-2">sham435@gmail.com</a>
+                  {' '}or{' '}
+                  <a href="tel:+94774907270" className="text-primary underline underline-offset-2">+94774907270</a>.
+                </p>
+              </div>
             )}
           </div>
         </motion.div>
