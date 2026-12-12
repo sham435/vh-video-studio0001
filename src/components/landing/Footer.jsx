@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 
 const links = {
   "AI Tools": ["Text to Video", "Image Generator", "Animation Generator", "Video Editor", "Commercial Generator"],
@@ -54,9 +55,12 @@ export default function Footer() {
               <ul className="space-y-2.5">
                 {items.map((item) => (
                   <li key={item}>
-                    <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <Link
+                      to={`/coming-soon?title=${encodeURIComponent(item)}`}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
                       {item}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
