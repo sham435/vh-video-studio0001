@@ -9,6 +9,7 @@ const navItems = [
   { label: "Features", href: "#features" },
   { label: "How It Works", href: "#how-to" },
   { label: "FAQ", href: "#faq" },
+  { label: "Media Studio", href: "/media-studio" },
 ];
 
 export default function Navbar() {
